@@ -24,6 +24,7 @@ on:
   pull_request:
     branches:
       - main
+      - v0.59.3-patched
     paths:
       - "core/**"
       - ".github/workflows/ci_core.yml"
