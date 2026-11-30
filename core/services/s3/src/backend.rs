@@ -1720,7 +1720,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_multipart_sse_c_headers_on_every_part() {
+    async fn test_multipart_sse_c_headers_on_every_request() {
         const PART_SIZE: usize = 5 * 1024 * 1024;
         for is_copy in [false, true] {
             let transport = S3ExpressMockTransport::new(CreateSessionOutcome::Success);
@@ -1751,25 +1751,32 @@ mod tests {
                 writer.close().await.unwrap();
             }
             let requests = transport.requests();
-            let parts: Vec<_> = requests
+            let requests = requests
                 .iter()
                 .filter(|request| {
-                    request.method == Method::PUT
-                        && request
-                            .uri
-                            .query()
-                            .is_some_and(|query| query.contains("uploadId="))
+                    request
+                        .uri
+                        .query()
+                        .is_some_and(|query| query.contains("uploadId="))
                 })
-                .collect();
-            assert_eq!(parts.len(), 2);
-            for request in parts {
+                .collect::<Vec<_>>();
+            let parts = requests.iter().filter(|r| r.method == Method::PUT).count();
+            let completions = requests.iter().filter(|r| r.method == Method::POST).count();
+            assert_eq!((parts, completions), (2, 1));
+            for request in requests {
                 assert_eq!(
                     header(request, "x-amz-server-side-encryption-customer-algorithm"),
                     "AES256"
                 );
-                header(request, "x-amz-server-side-encryption-customer-key");
-                header(request, "x-amz-server-side-encryption-customer-key-md5");
-                if is_copy {
+                assert_eq!(
+                    header(request, "x-amz-server-side-encryption-customer-key"),
+                    "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="
+                );
+                assert_eq!(
+                    header(request, "x-amz-server-side-encryption-customer-key-md5"),
+                    "y4HAEFCYWuvAXWFTtA1Qpg=="
+                );
+                if is_copy && request.method == Method::PUT {
                     assert_eq!(
                         header(
                             request,

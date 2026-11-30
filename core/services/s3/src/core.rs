@@ -308,9 +308,12 @@ impl S3Core {
             .await
     }
 
-    /// Adds SSE-C headers and, for object creation, SSE-S3/SSE-KMS configuration.
+    /// Always adds SSE-C headers. Adds SSE-S3/SSE-KMS headers only when
+    /// `configure_destination_encryption` is true: PutObject, CopyObject,
+    /// CreateMultipartUpload and every append.
     ///
-    /// Multipart uploads choose SSE-S3/SSE-KMS encryption at initiation.
+    /// S3 rejects SSE-S3/SSE-KMS headers on UploadPart, UploadPartCopy and
+    /// CompleteMultipartUpload; multipart uploads choose encryption at initiation.
     pub fn insert_sse_headers(
         &self,
         mut req: http::request::Builder,

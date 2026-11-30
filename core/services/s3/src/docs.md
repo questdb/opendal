@@ -111,7 +111,7 @@ If those functions don't fulfill need, low-level options are also provided:
   - `server_side_encryption_customer_key="base64-of-your-aes256-key"`
   - `server_side_encryption_customer_key_md5="base64-of-your-aes256-key-md5"`
 
-After SSE have been configured, all requests send by this backed will attach those headers.
+After SSE has been configured, SSE-S3/SSE-KMS headers are sent on requests that create or append to an object (PutObject, CopyObject, CreateMultipartUpload, append). They are not sent on UploadPart, UploadPartCopy or CompleteMultipartUpload, which S3 rejects. SSE-C headers are sent on every object read and write request.
 
 Reference: [Protecting data using server-side encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html)
 
