@@ -40,7 +40,7 @@ concurrency:
 
 jobs:
   catalog:
-    if: github.event_name == 'push'
+    if: github.repository == 'apache/opendal' && github.event_name == 'push'
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -56,7 +56,7 @@ jobs:
         run: python3 scripts/label.py sync
 
   classify:
-    if: github.event_name != 'push'
+    if: github.repository == 'apache/opendal' && github.event_name != 'push'
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
